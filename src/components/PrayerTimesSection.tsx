@@ -5,7 +5,6 @@ import {
   CALCULATION_METHODS,
   calculatePrayerSchedule,
   formatPrayerTime,
-  getHijriDateInfo,
   WORLD_CITIES,
 } from '../utils/prayer';
 
@@ -34,8 +33,6 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
   }, []);
 
   const schedule = calculatePrayerSchedule(prayerSettings, now);
-  const hijri = getHijriDateInfo(now);
-  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local timezone';
 
   const rows = [
     {name: 'Fajr', time: schedule.fajr, note: 'Dawn prayer'},
@@ -80,7 +77,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
           Salah Times
         </h1>
         <p className="mt-1.5 text-sm text-[#3A5248] dark:text-[#C6D1CC]">
-          {hijri.formatted} · {localTz} · Calculated offline on your device.
+          Calculated on your Device
         </p>
       </div>
 
