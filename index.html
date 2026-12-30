@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tasbeeh Counter – Free Online Digital Tasbeeh &amp; Dhikr Counter</title>
+    <meta
+      name="description"
+      content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
+    />
+    <meta name="keywords" content="Tasbeeh Counter, Digital Tasbeeh, Dhikr Counter, SubhanAllah, Alhamdulillah, Allahu Akbar, Islamic Remembrance, Online Tasbeeh" />
+    <meta name="author" content="GW IMRAN" />
+    <meta name="theme-color" content="#064E3B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Tasbeeh" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tasbeeh Counter" />
+    <meta property="og:title" content="Tasbeeh Counter – Free Online Digital Tasbeeh &amp; Dhikr Counter" />
+    <meta
+      property="og:description"
+      content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
+    />
+    <meta property="og:image" content="/logo-512.png" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tasbeeh Counter – Free Online Digital Tasbeeh &amp; Dhikr Counter" />
+    <meta
+      name="twitter:description"
+      content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
+    />
+    <meta name="twitter:image" content="/logo-512.png" />
+
+    <!-- Favicons & Mobile Home-Screen Icons (from official Tasbeeh Counter logo) -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Fonts: Cormorant Garamond (display), Plus Jakarta Sans (UI), Amiri / Scheherazade New / Noto Naskh Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Tasbeeh Counter",
+        "alternateName": "Your Daily Dhikr Companion",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript. Works offline after initial visit.",
+        "description": "A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "GW IMRAN"
+        }
+      }
+    </script>
+
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('tasbeeh_counter_settings_v1');
+          var parsed = raw ? JSON.parse(raw) : {};
+          var mode = parsed.theme || 'dark';
+          var preset = parsed.themePreset || 'emerald-gold';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = preset === 'pearl-white' ? false : (mode === 'dark' || (mode === 'system' && prefersDark));
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.setAttribute('data-theme', preset);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'emerald-gold');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

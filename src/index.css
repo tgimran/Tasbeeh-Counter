@@ -1,0 +1,415 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-emerald-deep: #064E3B;
+  --color-emerald-mid: #123A2D;
+  --color-obsidian: #080D0B;
+  --color-champagne: #D8B66A;
+  --color-gold-muted: #A88B4A;
+  --color-gold-deep: #8A6A2B;
+  --color-soft-white: #F5F5F0;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-arabic: "Amiri", "Traditional Arabic", "Scheherazade New", serif;
+}
+
+@layer base {
+  :root {
+    --surface-canvas: #F5F5F0;
+    --surface-card: rgba(255, 255, 255, 0.8);
+    --surface-card-solid: #FFFFFF;
+    --surface-elevated: rgba(255, 255, 255, 0.94);
+    --surface-subtle: rgba(6, 78, 59, 0.05);
+    --border-hairline: rgba(6, 78, 59, 0.14);
+    --border-gold: rgba(168, 139, 74, 0.35);
+    --ink-primary: #0D1F18;
+    --ink-secondary: #3A5248;
+    --ink-muted: #587066;
+    --accent-gold: #D8B66A;
+    --accent-gold-text: #7F6020;
+    --active-arabic-font: "Amiri", "Traditional Arabic", serif;
+    --card-blur: 20px;
+  }
+
+  .dark {
+    --surface-canvas: #080D0B;
+    --surface-card: rgba(18, 58, 45, 0.24);
+    --surface-card-solid: #0D1713;
+    --surface-elevated: rgba(12, 24, 19, 0.9);
+    --surface-subtle: rgba(216, 182, 106, 0.06);
+    --border-hairline: rgba(216, 182, 106, 0.14);
+    --border-gold: rgba(216, 182, 106, 0.32);
+    --ink-primary: #F5F5F0;
+    --ink-secondary: #C6D1CC;
+    --ink-muted: #8FA39A;
+    --accent-gold: #D8B66A;
+    --accent-gold-text: #D8B66A;
+    --card-blur: 20px;
+  }
+
+  /* 5 Named Theme Presets */
+  :root[data-theme="midnight-black"].dark {
+    --surface-canvas: #050506;
+    --surface-card: rgba(22, 22, 26, 0.72);
+    --surface-card-solid: #0F0F12;
+    --surface-elevated: rgba(18, 18, 22, 0.94);
+    --border-hairline: rgba(216, 182, 106, 0.16);
+  }
+
+  :root[data-theme="pearl-white"] {
+    --surface-canvas: #FAF9F5;
+    --surface-card: rgba(255, 255, 255, 0.9);
+    --surface-card-solid: #FFFFFF;
+    --border-hairline: rgba(6, 78, 59, 0.12);
+    --ink-primary: #0F1E18;
+    --ink-secondary: #394F46;
+  }
+
+  :root[data-theme="royal-green"].dark {
+    --surface-canvas: #041913;
+    --surface-card: rgba(9, 64, 49, 0.42);
+    --surface-card-solid: #082B21;
+    --surface-elevated: rgba(8, 38, 29, 0.92);
+    --border-hairline: rgba(216, 182, 106, 0.22);
+  }
+
+  :root[data-theme="royal-green"]:not(.dark) {
+    --surface-canvas: #EEF4F0;
+    --surface-card: rgba(255, 255, 255, 0.82);
+    --border-hairline: rgba(6, 78, 59, 0.18);
+  }
+
+  :root[data-theme="liquid-glass"].dark {
+    --surface-canvas: #07110F;
+    --surface-card: rgba(255, 255, 255, 0.06);
+    --surface-elevated: rgba(255, 255, 255, 0.09);
+    --border-hairline: rgba(255, 255, 255, 0.16);
+    --card-blur: 28px;
+  }
+
+  :root[data-theme="liquid-glass"]:not(.dark) {
+    --surface-canvas: #EEF2EF;
+    --surface-card: rgba(255, 255, 255, 0.62);
+    --surface-elevated: rgba(255, 255, 255, 0.78);
+    --border-hairline: rgba(6, 78, 59, 0.15);
+    --card-blur: 28px;
+  }
+
+  /* Arabic Font Choices */
+  :root[data-arabic-font="amiri"] {
+    --active-arabic-font: "Amiri", "Traditional Arabic", serif;
+  }
+  :root[data-arabic-font="scheherazade"] {
+    --active-arabic-font: "Scheherazade New", "Amiri", serif;
+  }
+  :root[data-arabic-font="noto-naskh"] {
+    --active-arabic-font: "Noto Naskh Arabic", "Amiri", serif;
+  }
+
+  /* Layout Density */
+  :root[data-density="compact"] .section-pad {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  :root[data-density="comfortable"] .section-pad {
+    padding-top: 2rem;
+    padding-bottom: 2.25rem;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    min-height: 100svh;
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(216, 182, 106, 0.28);
+    color: var(--ink-primary);
+  }
+}
+
+/* Liquid-Glass & Surfaces */
+.glass-surface {
+  background: var(--surface-card);
+  backdrop-filter: blur(var(--card-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(145%);
+  border: 1px solid var(--border-hairline);
+}
+
+.glass-nav {
+  background: rgba(245, 245, 240, 0.86);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-color: var(--border-hairline);
+}
+
+.dark .glass-nav {
+  background: rgba(8, 13, 11, 0.84);
+  border-color: var(--border-hairline);
+}
+
+:root[data-theme="midnight-black"].dark .glass-nav {
+  background: rgba(5, 5, 6, 0.88);
+}
+
+:root[data-theme="royal-green"].dark .glass-nav {
+  background: rgba(4, 25, 19, 0.86);
+}
+
+.app-canvas {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+.btn-gold-metallic {
+  background: linear-gradient(135deg, #E2C57E 0%, var(--accent-gold, #D8B66A) 52%, #B48F40 100%);
+  color: #071610;
+  box-shadow: 0 8px 24px -8px rgba(168, 139, 74, 0.45), inset 0 1px 0 rgba(255, 250, 232, 0.6);
+}
+
+.btn-gold-metallic:hover {
+  filter: brightness(1.04);
+}
+
+.accent-ring {
+  border-color: var(--accent-gold, #D8B66A);
+}
+
+.accent-text {
+  color: var(--accent-gold-text, #D8B66A);
+}
+
+.dark .accent-text {
+  color: var(--accent-gold, #D8B66A);
+}
+
+/* Official logo subtle premium hover animation — never distorts or recolors */
+.brand-logo-wrap {
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), filter 260ms ease;
+}
+
+.brand-logo-wrap:hover {
+  transform: scale(1.045);
+  filter: drop-shadow(0 6px 18px rgba(216, 182, 106, 0.28));
+}
+
+/* Liquid-glass central Tasbeeh orb */
+.tasbeeh-orb {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 60%),
+    radial-gradient(circle at 50% 60%, #0A5E47 0%, #064E3B 48%, #07291F 100%);
+  box-shadow:
+    0 24px 60px -18px rgba(6, 78, 59, 0.42),
+    inset 0 2px 3px rgba(255, 250, 232, 0.25),
+    inset 0 -10px 28px rgba(4, 18, 13, 0.45);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.dark .tasbeeh-orb {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(216, 182, 106, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 52%, #0E4E3B 0%, #072E23 52%, #040D0A 100%);
+  box-shadow:
+    0 28px 70px -18px rgba(0, 0, 0, 0.72),
+    0 0 38px -12px rgba(216, 182, 106, 0.2),
+    inset 0 1px 2px rgba(216, 182, 106, 0.28),
+    inset 0 -14px 32px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="midnight-black"].dark .tasbeeh-orb {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(216, 182, 106, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 50% 52%, #1D1F22 0%, #101114 54%, #050506 100%);
+}
+
+.tasbeeh-orb:active {
+  transform: scale(0.962);
+}
+
+/* Tactile ripple & completion animations */
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.animate-ripple {
+  animation: rippleExpand 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes countPop {
+  0% {
+    transform: scale(0.93);
+    opacity: 0.75;
+  }
+  55% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-count-pop {
+  animation: countPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 7s ease-in-out infinite;
+}
+
+@keyframes completionHalo {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+.animate-completion-halo {
+  animation: completionHalo 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes splashFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.animate-splash-out {
+  animation: splashFadeOut 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 780ms ease-in-out infinite;
+}
+
+.arabic-text {
+  font-family: var(--active-arabic-font);
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 1.72;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Reduced motion & user animation intensity off */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-motion="subtle"] .animate-float-gentle {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 139, 74, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 139, 74, 0.45);
+}

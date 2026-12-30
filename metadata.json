@@ -1,0 +1,6 @@
+{
+  "name": "Tasbeeh Counter",
+  "description": "Your Daily Dhikr Companion. A serene, distraction-free digital Tasbeeh counter and daily Dhikr tracker with offline support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
