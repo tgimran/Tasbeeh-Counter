@@ -8,9 +8,39 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 
+function resolveSiteUrl(): string {
+  const candidates = [
+    process.env.VITE_SITE_URL,
+    process.env.SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+    process.env.APP_URL,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const parsed = new URL(withProtocol);
+      return `${parsed.protocol}//${parsed.host}`;
+    } catch {
+      // Skip invalid URL candidate
+    }
+  }
+  return 'https://ais-pre-5apmfp72npfgpeerzw7pwv-458120206506.asia-southeast1.run.app';
+}
+
 export default defineConfig(() => {
+  const siteUrl = resolveSiteUrl();
+
   return {
     plugins: [
+      {
+        name: 'inject-social-meta-urls',
+        transformIndexHtml(html) {
+          return html.replace(/__SITE_URL__/g, siteUrl);
+        },
+      },
       react(),
       tailwindcss(),
       VitePWA({

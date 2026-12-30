@@ -10,32 +10,53 @@
     />
     <meta name="keywords" content="Tasbeeh Counter, Digital Tasbeeh, Dhikr Counter, SubhanAllah, Alhamdulillah, Allahu Akbar, Islamic Remembrance, Online Tasbeeh" />
     <meta name="author" content="GW IMRAN" />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#064E3B" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Tasbeeh" />
 
-    <!-- Open Graph -->
+    <!-- Canonical URL -->
+    <link rel="canonical" href="__SITE_URL__/" />
+
+    <!-- Open Graph (WhatsApp, Facebook, Telegram, Instagram, LinkedIn) -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:site_name" content="Tasbeeh Counter" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Tasbeeh Counter – Free Online Digital Tasbeeh &amp; Dhikr Counter" />
     <meta
       property="og:description"
       content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
     />
-    <meta property="og:image" content="/logo-512.png" />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:secure_url" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tasbeeh Counter official logo" />
+
+    <!-- Schema.org Microdata Hint -->
+    <meta itemprop="name" content="Tasbeeh Counter" />
+    <meta
+      itemprop="description"
+      content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
+    />
+    <meta itemprop="image" content="__SITE_URL__/og-image.jpg" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="__SITE_URL__/" />
     <meta name="twitter:title" content="Tasbeeh Counter – Free Online Digital Tasbeeh &amp; Dhikr Counter" />
     <meta
       name="twitter:description"
       content="A beautiful and free online digital Tasbeeh counter to track your daily Dhikr, remember Allah and build a consistent daily remembrance habit."
     />
-    <meta name="twitter:image" content="/logo-512.png" />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Tasbeeh Counter official logo" />
 
-    <!-- Favicons & Mobile Home-Screen Icons (from official Tasbeeh Counter logo) -->
+    <!-- Favicons & Web App Icons (separate from social preview image) -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
@@ -56,6 +77,8 @@
         "@type": "WebApplication",
         "name": "Tasbeeh Counter",
         "alternateName": "Your Daily Dhikr Companion",
+        "url": "__SITE_URL__/",
+        "image": "__SITE_URL__/og-image.jpg",
         "applicationCategory": "LifestyleApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript. Works offline after initial visit.",
