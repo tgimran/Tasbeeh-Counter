@@ -9,6 +9,7 @@ import {AppSettings, ArabicStudioVoiceId, AudioReciterMode, DhikrItem} from '../
 import {
   AudioPlaybackSnapshot,
   formatAudioTime,
+  hasArabicVoice,
   isSpeechAvailable,
   pauseArabicAudio,
   playArabicAudio,
@@ -51,6 +52,7 @@ export const ArabicAudioPanel: React.FC<ArabicAudioPanelProps> = ({
   onError,
 }) => {
   const [snapshot, setSnapshot] = useState<AudioPlaybackSnapshot>(INITIAL_SNAPSHOT);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
   const [speechSupported] = useState(() => isSpeechAvailable());
 
@@ -89,6 +91,7 @@ export const ArabicAudioPanel: React.FC<ArabicAudioPanelProps> = ({
     if (voiceModalOpen) return;
     stopArabicAudio();
     setSnapshot(INITIAL_SNAPSHOT);
+    setFallbackNotice(null);
   }, [dhikr.id, settings.audioVoice, effectiveReciterMode, voiceModalOpen]);
 
   // Cleanup on unmount
@@ -112,6 +115,7 @@ export const ArabicAudioPanel: React.FC<ArabicAudioPanelProps> = ({
   }, [settings.audioRepeat]);
 
   const startPlayback = () => {
+    setFallbackNotice(null);
     void playArabicAudio({
       dhikrId: dhikr.id,
       text: dhikr.arabic,
@@ -121,10 +125,30 @@ export const ArabicAudioPanel: React.FC<ArabicAudioPanelProps> = ({
       speed: settings.audioSpeed,
       repeat: settings.audioRepeat,
       onUpdate: (next) => {
-        setSnapshot(next);
         if (next.status === 'error' && next.errorMessage) {
+          // If the device has a genuine Arabic voice available, fall back seamlessly with a clear notice
+          if (hasArabicVoice() && next.source === null) {
+            setFallbackNotice(`${next.errorMessage} Playing on-device Arabic voice instead.`);
+            playDeviceFallbackAudio({
+              text: dhikr.arabic,
+              volume: settings.audioVolume,
+              speed: settings.audioSpeed,
+              repeat: settings.audioRepeat,
+              onUpdate: (fbNext) => {
+                setSnapshot(fbNext);
+                if (fbNext.status === 'error' && fbNext.errorMessage) {
+                  setFallbackNotice(null);
+                  onError(fbNext.errorMessage);
+                }
+              },
+            });
+            return;
+          }
+          setSnapshot(next);
           onError(next.errorMessage);
+          return;
         }
+        setSnapshot(next);
       },
     });
   };
@@ -294,22 +318,33 @@ export const ArabicAudioPanel: React.FC<ArabicAudioPanelProps> = ({
           </div>
         )}
 
-        {/* Error & Explicit Fallback Option */}
-        {snapshot.status === 'error' && snapshot.errorMessage && (
+        {/* Error / Fallback Notice & Explicit Controls */}
+        {(fallbackNotice || (snapshot.status === 'error' && snapshot.errorMessage)) && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-600/30 bg-amber-500/10 px-4 py-2.5 text-xs text-[#6F5219] dark:border-[#D8B66A]/35 dark:bg-[#D8B66A]/10 dark:text-[#F0D99C]"
           >
-            <span>{snapshot.errorMessage}</span>
-            {speechSupported && (
-              <button
-                type="button"
-                onClick={handleDeviceFallback}
-                className="min-h-[36px] rounded-lg border border-[#A88B4A]/45 px-3 py-1 font-semibold whitespace-nowrap hover:bg-[#D8B66A]/15"
-              >
-                Use device voice
-              </button>
-            )}
+            <span>{fallbackNotice || snapshot.errorMessage}</span>
+            <div className="flex items-center gap-2">
+              {fallbackNotice && (
+                <button
+                  type="button"
+                  onClick={startPlayback}
+                  className="min-h-[36px] rounded-lg border border-[#A88B4A]/45 px-3 py-1 font-semibold whitespace-nowrap hover:bg-[#D8B66A]/15"
+                >
+                  Retry studio
+                </button>
+              )}
+              {!fallbackNotice && speechSupported && (
+                <button
+                  type="button"
+                  onClick={handleDeviceFallback}
+                  className="min-h-[36px] rounded-lg border border-[#A88B4A]/45 px-3 py-1 font-semibold whitespace-nowrap hover:bg-[#D8B66A]/15"
+                >
+                  Use device voice
+                </button>
+              )}
+            </div>
           </div>
         )}
 

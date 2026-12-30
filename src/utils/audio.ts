@@ -228,6 +228,65 @@ export function seekArabicAudio(timeSeconds: number): void {
   });
 }
 
+const TTS_FETCH_TIMEOUT_MS = 26000;
+const QURAN_FETCH_TIMEOUT_MS = 18000;
+
+function createTimeoutSignal(parentSignal: AbortSignal, timeoutMs: number): {
+  signal: AbortSignal;
+  didTimeout: () => boolean;
+  cleanup: () => void;
+} {
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const onParentAbort = () => controller.abort();
+  if (parentSignal.aborted) {
+    controller.abort();
+  } else {
+    parentSignal.addEventListener('abort', onParentAbort, {once: true});
+  }
+
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    cleanup: () => {
+      window.clearTimeout(timer);
+      parentSignal.removeEventListener('abort', onParentAbort);
+    },
+  };
+}
+
+async function parseErrorMessage(resp: Response, kind: 'tts' | 'quran'): Promise<string> {
+  const contentType = resp.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    const payload = (await resp.json().catch(() => null)) as {error?: string} | null;
+    if (payload?.error) return payload.error;
+  }
+
+  if (resp.status === 404) {
+    return kind === 'tts'
+      ? 'Arabic audio service (/api/tts) was not found on this deployment.'
+      : 'Quran recitation audio service (/api/quran-audio) was not found on this deployment.';
+  }
+  if (resp.status === 503) {
+    return 'Arabic studio audio is temporarily unavailable. Please verify GEMINI_API_KEY in server settings.';
+  }
+  if (resp.status === 504) {
+    return 'Arabic recitation request timed out. Please try again.';
+  }
+  if (resp.status === 429) {
+    return 'Studio voice quota is temporarily reached. Please wait a moment or use device voice.';
+  }
+  return kind === 'tts'
+    ? 'Unable to generate Arabic recitation audio right now.'
+    : 'Could not load the human recitation recording.';
+}
+
 async function resolveAudioUrl(
   options: PlayArabicOptions,
   signal: AbortSignal
@@ -241,15 +300,33 @@ async function resolveAudioUrl(
     if (existing) {
       return {url: existing, source: 'quran-reciter'};
     }
-    const resp = await fetch(`/api/quran-audio/${options.reciterMode}/${ayahRef.ayahKey}`, {signal});
-    if (!resp.ok) {
-      const payload = (await resp.json().catch(() => null)) as {error?: string} | null;
-      throw new Error(payload?.error || 'Could not load the human recitation recording.');
+    const timeout = createTimeoutSignal(signal, QURAN_FETCH_TIMEOUT_MS);
+    try {
+      const resp = await fetch(`/api/quran-audio/${options.reciterMode}/${ayahRef.ayahKey}`, {
+        signal: timeout.signal,
+      });
+      if (!resp.ok) {
+        throw new Error(await parseErrorMessage(resp, 'quran'));
+      }
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      if (contentType && !contentType.startsWith('audio/')) {
+        throw new Error('Quran recitation endpoint returned an unexpected response instead of audio.');
+      }
+      const blob = await resp.blob();
+      if (!blob.size) {
+        throw new Error('Received empty audio recording.');
+      }
+      const url = URL.createObjectURL(blob);
+      setCachedBlobUrl(cacheKey, url);
+      return {url, source: 'quran-reciter'};
+    } catch (err: unknown) {
+      if (timeout.didTimeout()) {
+        throw new Error('Quran recitation request timed out. Please try again.');
+      }
+      throw err;
+    } finally {
+      timeout.cleanup();
     }
-    const blob = await resp.blob();
-    const url = URL.createObjectURL(blob);
-    setCachedBlobUrl(cacheKey, url);
-    return {url, source: 'quran-reciter'};
   }
 
   const trimmed = options.text.trim();
@@ -260,26 +337,43 @@ async function resolveAudioUrl(
   }
 
   const voiceMeta = getStudioVoice(options.voice);
-  const resp = await fetch('/api/tts', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({
-      text: trimmed,
-      voice: options.voice,
-      style: voiceMeta.styleHint,
-    }),
-    signal,
-  });
+  const timeout = createTimeoutSignal(signal, TTS_FETCH_TIMEOUT_MS);
+  try {
+    const resp = await fetch('/api/tts', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        text: trimmed,
+        voice: options.voice,
+        style: voiceMeta.styleHint,
+      }),
+      signal: timeout.signal,
+    });
 
-  if (!resp.ok) {
-    const payload = (await resp.json().catch(() => null)) as {error?: string} | null;
-    throw new Error(payload?.error || 'Unable to generate Arabic recitation audio right now.');
+    if (!resp.ok) {
+      throw new Error(await parseErrorMessage(resp, 'tts'));
+    }
+
+    const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+    if (contentType && !contentType.startsWith('audio/')) {
+      throw new Error('Arabic audio endpoint returned an unexpected response instead of audio.');
+    }
+
+    const blob = await resp.blob();
+    if (!blob.size) {
+      throw new Error('Received empty Arabic recitation audio.');
+    }
+    const url = URL.createObjectURL(blob);
+    setCachedBlobUrl(cacheKey, url);
+    return {url, source: 'studio'};
+  } catch (err: unknown) {
+    if (timeout.didTimeout()) {
+      throw new Error('Arabic recitation request timed out. Please try again.');
+    }
+    throw err;
+  } finally {
+    timeout.cleanup();
   }
-
-  const blob = await resp.blob();
-  const url = URL.createObjectURL(blob);
-  setCachedBlobUrl(cacheKey, url);
-  return {url, source: 'studio'};
 }
 
 export async function playArabicAudio(options: PlayArabicOptions): Promise<void> {
