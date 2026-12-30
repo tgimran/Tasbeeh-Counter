@@ -428,7 +428,7 @@ export const RamadanSection: React.FC<RamadanSectionProps> = ({
             {formatPrayerTime(todaySchedule.maghrib, prayerSettings.use24Hour, country.timeZone)}
           </p>
           <p className="mt-1 text-xs text-[#587066] dark:text-[#8FA39A]">
-            {city.name}, {country.name} · {country.methodLabel}
+            {city.name}, {country.name}
           </p>
         </div>
 
